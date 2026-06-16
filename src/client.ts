@@ -4,9 +4,10 @@ import axios, { type AxiosInstance } from 'axios';
  * Thin axios wrapper over the Worktide REST API.
  *
  * Authentication uses a Personal Access Token (PAT) created under
- * `/settings/access-tokens` in the Worktide SPA. The PAT travels in
- * the Authorization header just like a JWT — Worktide's auth layer
- * accepts both.
+ * `/access-tokens` in the Worktide SPA. The PAT travels in a
+ * dedicated `X-Worktide-Token` header — Worktide reserves
+ * `Authorization: Bearer` for short-lived JWTs and refuses PATs
+ * sent that way (the two firewalls would otherwise compete).
  *
  * Workspace selection: pass `WORKTIDE_WORKSPACE_ID` to scope every
  * request via the X-Workspace-Id header, otherwise Worktide picks the
@@ -24,7 +25,12 @@ export function buildClient(): AxiosInstance {
   }
   if (!token) {
     throw new Error(
-      'WORKTIDE_API_TOKEN is required — create one under /settings/access-tokens.',
+      'WORKTIDE_API_TOKEN is required — create one under /access-tokens in the SPA.',
+    );
+  }
+  if (!token.startsWith('wt_pat_')) {
+    throw new Error(
+      'WORKTIDE_API_TOKEN must be a Personal Access Token (prefix wt_pat_). JWTs are not supported.',
     );
   }
 
@@ -33,7 +39,7 @@ export function buildClient(): AxiosInstance {
     headers: {
       Accept: 'application/ld+json',
       'Content-Type': 'application/ld+json',
-      Authorization: `Bearer ${token}`,
+      'X-Worktide-Token': token,
       ...(workspaceId ? { 'X-Workspace-Id': workspaceId } : {}),
     },
     timeout: 15_000,
