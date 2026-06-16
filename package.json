@@ -1,0 +1,32 @@
+{
+  "name": "@wapplersystems/worktide-mcp",
+  "version": "0.1.0",
+  "description": "Worktide MCP server — exposes tasks, projects, and time-tracking to Claude and other MCP clients.",
+  "type": "module",
+  "bin": {
+    "worktide-mcp": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "start": "node dist/index.js",
+    "test:tools": "tsx src/dev-runner.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "axios": "^1.7.0",
+    "zod": "^3.23.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.6.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
