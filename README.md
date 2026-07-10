@@ -13,7 +13,7 @@ pnpm build
 ## Configure
 
 Create a Personal Access Token in Worktide under
-`/settings/access-tokens`. Then add an entry to your MCP config:
+`/access-tokens`. Then add an entry to your MCP config:
 
 ```jsonc
 // ~/.config/claude/mcp.json  (or wherever your client looks)
@@ -24,7 +24,7 @@ Create a Personal Access Token in Worktide under
       "args": ["/absolute/path/to/worktide-mcp/dist/index.js"],
       "env": {
         "WORKTIDE_API_URL": "https://api.worktide.example.com/v1",
-        "WORKTIDE_API_TOKEN": "wtpat_...",
+        "WORKTIDE_API_TOKEN": "wt_pat_...",
         "WORKTIDE_WORKSPACE_ID": "019ec84e-42aa-..."
       }
     }

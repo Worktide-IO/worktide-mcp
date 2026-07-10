@@ -22,8 +22,14 @@ export const timeTools = {
           project: data.project,
           description: data.description,
         };
-      } catch {
-        return { running: false };
+      } catch (err) {
+        // A 404 is the legitimate "no timer running" answer. Anything else —
+        // 401 (revoked/expired PAT), 5xx, a network failure — must surface as a
+        // real error, not be silently reported as "no timer" (which would make
+        // the client start a duplicate or never learn auth is broken).
+        const status = (err as { response?: { status?: number } })?.response?.status;
+        if (status === 404) return { running: false };
+        throw err;
       }
     },
   },

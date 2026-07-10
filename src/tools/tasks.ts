@@ -1,3 +1,5 @@
+import { randomBytes } from 'node:crypto';
+
 import { z } from 'zod';
 import type { AxiosInstance } from 'axios';
 
@@ -143,9 +145,13 @@ export const taskTools = {
         projectKey = (parent.identifier as string).split('-')[0] ?? 'TASK';
       }
 
-      // Identifier auto-mint matching the SPA QuickAdd flow.
-      const hex = Math.floor(0x1000 + Math.random() * 0xefff).toString(16);
-      payload.identifier = `${projectKey}-${hex}`;
+      // Identifier auto-mint (the API requires a client-supplied identifier;
+      // it doesn't generate one). Use 32 bits of CSPRNG entropy — the old
+      // Math.random() over ~61k values (0x1000–0xFFFF) hit birthday collisions
+      // after a few hundred tasks/project, failing the create on the unique
+      // constraint. 8 hex + "KEY-" stays within the 24-char identifier column.
+      const suffix = randomBytes(4).toString('hex');
+      payload.identifier = `${projectKey}-${suffix}`;
 
       if (args.description) payload.description = args.description;
       if (args.dueOn) payload.dueOn = args.dueOn;
