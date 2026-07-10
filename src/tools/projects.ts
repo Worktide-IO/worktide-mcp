@@ -73,13 +73,17 @@ export const projectTools = {
     handler: async (client: AxiosInstance, args: { project: string }) => {
       const projectIri = await resolveProjectIri(client, args.project);
       const [statusesRes, tasksRes] = await Promise.all([
-        client.get('/task_statuses', { params: { 'order[position]': 'asc' } }),
+        // Explicit high page size so a workspace with many statuses doesn't lose
+        // whole columns to the default page size.
+        client.get('/task_statuses', { params: { 'order[position]': 'asc', itemsPerPage: 200 } }),
         client.get('/tasks', {
           params: { project: projectIri, itemsPerPage: 200, 'order[position]': 'asc' },
         }),
       ]);
       const statuses = statusesRes.data['hydra:member'] ?? statusesRes.data.member ?? [];
       const tasks = tasksRes.data['hydra:member'] ?? tasksRes.data.member ?? [];
+      // Surface truncation rather than silently showing a partial board.
+      const totalTasks = tasksRes.data['hydra:totalItems'] ?? tasksRes.data.totalItems ?? tasks.length;
 
       const byStatus: Record<string, any[]> = {};
       for (const t of tasks) {
@@ -96,6 +100,10 @@ export const projectTools = {
 
       return {
         project: projectIri,
+        // `truncated` is true when the project has more tasks than one page —
+        // the board then shows only the first 200 (by position).
+        truncated: tasks.length < totalTasks,
+        totalTasks,
         columns: statuses.map((s: any) => ({
           status: s['@id'],
           name: s.name,
